@@ -1,70 +1,61 @@
 from pathlib import Path
+from types import MappingProxyType
 
-from src.aoc25 import DATA
-from src.aoc25.common.executor import Executor
+from aoc26 import DATA
+from aoc26.common.executor import Executor
 
+WAYPOINTS = "roygbv"
+WAYPOINT_INDEX = MappingProxyType({w: i for i, w in enumerate(WAYPOINTS)})
 
-def read_input(file: Path) -> list[tuple[int, int]]:
-    data = file.read_text().replace('\n', '').split(',')
-    data = [(int(a[0]), int(a[1])) for a in (d.split('-') for d in data)]
+def read_input(file: Path) -> str:
+    data: str = file.read_text().split()[0]
 
     return data
 
+def calculate_distance(data: str) -> int:
+    pos: str = WAYPOINTS[0]
+    distance: int = 0
+
+    for m in data:
+        distance += (WAYPOINT_INDEX[m] - (WAYPOINT_INDEX[pos] + 1)) % 6 + 1
+        pos = m
+
+    return distance
+
 def part_one(file: Path) -> int:
+    data: str = read_input(file)
+    distance: int = calculate_distance(data)
+
+    return distance
+
+def part_two(file: Path) -> int:
     data = read_input(file)
 
-    invalid_ids = set()
+    order = {v:k for k,v in enumerate(WAYPOINTS[0] + "".join(reversed(WAYPOINTS[1:])))}
 
-    for t in data:
-        start, stop = t
+    data = list(data)
+    data.sort(key=lambda x: order[x])
+    data = "".join(data)
 
-        if len(str(start)) % 2 == 1:
-            start = 10**len(str(start))
-            if start > stop:
-                continue
+    distance = calculate_distance(data)
 
-        if len(str(stop)) % 2 == 1:
-            stop = 10**(len(str(start)))-1
-            if stop < start:
-                continue
-
-        start = str(start)
-        start = start[:len(start)//2]
-        start = int(start)
-
-        while True:
-            s = str(start) * 2
-            s = int(s)
-
-            if s > stop:
-                break
-
-            if s >= t[0]:
-                invalid_ids.add(s)
-
-            start += 1
-
-    sum_ = sum(invalid_ids)
-    return sum_
-
-
-def part_two():
-    pass
+    return distance
 
 
 def main():
     executor = Executor(
-        test_file=DATA / "t02.txt",
+        test_file=DATA / "t02_01.txt",
+        test_file_2=DATA/ "t02_02.txt",
         input_file=DATA / "i02.txt",
         f1=part_one,
         f2=part_two
     )
 
-    executor.test_one(1227775554)
-    executor.one("Invalid ID Sum")
+    executor.test_one(16)
+    executor.one("Distance")
 
-    # executor.test_two(6)
-    # executor.two("Password")
+    executor.test_two(32)
+    executor.two("Distance")
 
 
 if __name__ == "__main__":
