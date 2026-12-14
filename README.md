@@ -31,9 +31,10 @@ pip install -e .
 
 XX is in the following denoted as the Advent of Code day. For example, day 1 is 01.
 
-Advent of Code prohibits uploading the puzzle input. To execute a puzzle, copy your puzzle input from adventofcode.com/2025 into "data/iXX.txt"
+Advent of Code prohibits uploading the puzzle input. To execute a puzzle, copy your puzzle input from adventofcode.com/2026 into "data/iXX.txt"
 
 To execute enter:
 ```bash
-python -m aoc26.dayXX
+cd src/aoc26
+python dayXX.py
 ```
